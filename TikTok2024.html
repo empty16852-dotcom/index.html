@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ATZ Gold</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#FE2C55;--red-dark:#d91f47;--bg:#f7f7f7;--white:#fff;--gray:#ebebeb;--gray2:#b0b0b0;--text:#161823;--sub:#5a5a5a;--green:#25C269;--gold:#F5C842;--gold2:#F5A623}
+body{font-family:"Outfit",sans-serif;background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:80px}
+#loginPage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:30px 24px}
+.login-box{background:white;border-radius:24px;padding:36px 28px;width:100%;max-width:360px;box-shadow:0 8px 40px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:16px}
+.login-logo{display:flex;flex-direction:column;align-items:center;gap:10px}
+.login-logo p{font-size:24px;font-weight:900}
+.login-logo span{font-size:13px;color:var(--sub);font-weight:500;text-align:center}
+.login-input{width:100%;border:2px solid var(--gray);border-radius:14px;padding:14px 18px;font-size:16px;font-family:"Outfit",sans-serif;font-weight:700;outline:none;transition:border .2s}
+.login-input:focus{border-color:var(--red)}
+.login-hint{font-size:11px;color:var(--sub);text-align:center}
+.login-btn{width:100%;background:var(--red);color:white;border:none;border-radius:50px;padding:16px;font-size:16px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer}
+.login-err{color:var(--red);font-size:13px;font-weight:700;text-align:center;min-height:18px}
+#appPage{display:none}
+.page{display:none;flex-direction:column;min-height:calc(100vh - 80px)}
+.page.active{display:flex}
+.topbar{background:white;padding:12px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 8px rgba(0,0,0,.07);position:sticky;top:0;z-index:100}
+.topbar input{flex:1;min-width:0;border:2px solid var(--gray);border-radius:50px;padding:10px 16px;font-size:14px;font-family:"Outfit",sans-serif;outline:none;background:var(--bg)}
+.topbar input:focus{border-color:var(--red)}
+.balance-block{display:flex;align-items:center;gap:5px;background:#fff8e1;border-radius:50px;padding:6px 12px;border:2px solid var(--gold);flex-shrink:0}
+.bal-amount{font-size:15px;font-weight:900;color:#c47a00}
+.dots-btn{background:none;border:none;cursor:pointer;padding:8px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:38px;min-height:38px}
+.my-badge{background:#f0f0f0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0;max-width:80px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;align-items:center;justify-content:space-around;padding:10px 16px 24px;box-shadow:0 -2px 16px rgba(0,0,0,.08);z-index:90}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:6px 16px;border-radius:12px;color:var(--sub);font-size:10px;font-family:"Outfit",sans-serif;font-weight:700}
+.nav-btn.active{color:var(--red);background:#fff0f3}
+.nav-btn .icon{font-size:22px}
+.hero{background:white;padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hero h1{font-size:28px;font-weight:900;margin-bottom:4px}
+.hero p{font-size:13px;color:var(--sub);line-height:1.4;max-width:200px}
+.hero-coin{width:72px;height:72px;flex-shrink:0}
+.packs{background:white;border-radius:20px;margin:0 10px;padding:14px 10px 18px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.card{background:var(--bg);border-radius:14px;padding:13px 8px 11px;cursor:pointer;border:2.5px solid transparent;transition:all .18s;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:78px;user-select:none}
+.card:active{transform:scale(.95)}
+.card.selected{border-color:var(--red);background:#fff5f7}
+.card.custom{justify-content:center;align-items:center}
+.card.disabled{opacity:.45;cursor:not-allowed}
+.crow{display:flex;align-items:center;gap:4px}
+.cimg{width:18px;height:18px}
+.camount{font-size:17px;font-weight:800;line-height:1}
+.cprice{font-size:11px;color:var(--sub)}
+.home-actions{display:flex;gap:10px;margin:12px 10px 0;padding-bottom:10px}
+.home-btn{flex:1;border:none;border-radius:50px;padding:14px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer}
+.home-btn.code{background:var(--gray);color:var(--text)}
+.home-btn.reward{background:var(--gold);color:#161823}
+.home-btn.send{background:var(--red);color:white;flex:2}
+.home-btn.send.inactive{background:#d0d0d0;color:#aaa;cursor:not-allowed}
+.lb-title{font-size:20px;font-weight:900;text-align:center;margin-bottom:14px}
+.lb-refresh{background:var(--gray);border:none;border-radius:50px;padding:8px 20px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer;display:block;margin:0 auto 14px}
+.lb-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:white;margin-bottom:6px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.lb-item.me{background:#fff5f7;border:2px solid var(--red)}
+.lb-item.top1{background:linear-gradient(90deg,#fff8e1,#fffbe0);border:2px solid var(--gold)}
+.lb-rank{font-size:18px;width:30px;text-align:center;flex-shrink:0}
+.lb-pseudo{font-size:13px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-coins{font-size:12px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:3px;flex-shrink:0}
+.lb-badge{font-size:10px;font-weight:800;background:var(--gold);color:#161823;border-radius:20px;padding:2px 7px;margin-left:3px}
+.lb-loading{text-align:center;font-size:14px;color:var(--sub);padding:30px}
+.casino-page{padding:16px;display:flex;flex-direction:column;gap:14px}
+.casino-header{text-align:center}
+.casino-level{display:inline-block;background:linear-gradient(135deg,#161823,#333);color:white;border-radius:50px;padding:6px 20px;font-size:13px;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.casino-title{font-size:22px;font-weight:900}
+.casino-sub{font-size:13px;color:var(--sub)}
+.casino-card{background:white;border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.casino-card h3{font-size:15px;font-weight:800;margin-bottom:12px}
+.casino-code-input{width:100%;border:2px solid var(--gray);border-radius:12px;padding:11px 14px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:700;outline:none;text-transform:uppercase;letter-spacing:1px}
+.casino-code-input:focus{border-color:var(--gold)}
+.bet-input{width:100%;border:2px solid var(--gray);border-radius:12px;padding:11px 14px;font-size:16px;font-family:"Outfit",sans-serif;font-weight:700;outline:none}
+.bet-input:focus{border-color:var(--red)}
+.bet-pct-bar{background:var(--bg);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.bet-pct-label{font-size:12px;font-weight:600;color:var(--sub)}
+.bet-pct-val{font-size:24px;font-weight:900;color:var(--red)}
+.bet-pct-track{height:8px;background:var(--gray);border-radius:99px;overflow:hidden;margin-top:4px}
+.bet-pct-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff7a7a);border-radius:99px;transition:width .3s}
+.search-input{width:100%;border:2px solid var(--gray);border-radius:12px;padding:11px 14px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:700;outline:none;margin-bottom:8px}
+.mode-toggle{display:flex;gap:8px;margin-bottom:10px}
+.mode-btn{flex:1;border:2px solid var(--gray);background:white;border-radius:12px;padding:10px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer;color:var(--sub)}
+.mode-btn.active{border-color:var(--red);background:#fff5f7;color:var(--red)}
+.challenge-btn{width:100%;background:var(--red);color:white;border:none;border-radius:50px;padding:14px;font-size:15px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer}
+.requests-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-switch{width:44px;height:24px;background:var(--gray);border-radius:99px;position:relative;cursor:pointer;border:none;flex-shrink:0}
+.toggle-switch.on{background:var(--green)}
+.toggle-knob{width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle-switch.on .toggle-knob{left:23px}
+.casino-msg{font-size:12px;font-weight:700;text-align:center;min-height:16px;padding:4px 0}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:24px 24px 0 0;padding:26px 20px 38px;width:100%;max-width:480px;animation:upModal .3s ease}
+@keyframes upModal{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h3{font-size:18px;font-weight:800;text-align:center;margin-bottom:14px}
+.modal input{width:100%;border:2px solid var(--gray);border-radius:12px;padding:12px 16px;font-size:16px;font-family:"Outfit",sans-serif;font-weight:700;outline:none;margin-bottom:8px}
+.mprice{font-size:13px;color:var(--sub);margin-bottom:16px;min-height:18px}
+.mprice b{color:var(--red)}
+.mbtns{display:flex;gap:10px}
+.mcancel{flex:1;background:var(--gray);color:var(--text);border:none;border-radius:50px;padding:13px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.mconfirm{flex:2;background:var(--red);color:white;border:none;border-radius:50px;padding:13px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.loader{display:none;position:fixed;inset:0;background:rgba(22,24,35,.5);z-index:300;align-items:center;justify-content:center}
+.loader.show{display:flex}
+.lbox{background:white;border-radius:20px;padding:28px 36px;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:230px}
+.lbox p{font-size:15px;font-weight:600}
+.lcoin{width:50px;height:50px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.track{width:100%;height:6px;background:var(--gray);border-radius:99px;overflow:hidden}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),#ff7a7a);border-radius:99px;transition:width .15s linear}
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(22,24,35,.55);z-index:400;align-items:center;justify-content:center}
+.popup-overlay.show{display:flex}
+.popup-box{background:white;border-radius:24px;padding:32px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:300px;width:90%}
+.popup-box h3{font-size:18px;font-weight:800;text-align:center}
+.popup-box p{font-size:13px;color:var(--sub);text-align:center}
+.popup-btn{width:100%;border:none;border-radius:50px;padding:13px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer}
+.popup-btn.red{background:var(--red);color:white}
+.popup-btn.gray{background:var(--gray);color:var(--text)}
+.popup-btn.green{background:var(--green);color:white}
+.broadcast-overlay{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;background:rgba(0,0,0,.65)}
+.broadcast-overlay.show{display:flex}
+.broadcast-box{background:#111;border:3px solid #fff;border-radius:20px;padding:30px 26px;max-width:300px;width:90%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.broadcast-title{font-size:11px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:2px}
+.broadcast-msg{font-size:18px;font-weight:800;color:#fff;text-align:center;line-height:1.4}
+.broadcast-close{background:#fff;color:#111;border:none;border-radius:50px;padding:11px 28px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer;width:100%}
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
+.admin-overlay.show{display:flex}
+.admin-box{background:white;border-radius:20px;padding:26px 22px;width:88%;max-width:320px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow-y:auto}
+.admin-box h4{font-size:16px;font-weight:800;text-align:center}
+.admin-box input,.admin-box textarea{width:100%;border:2px solid var(--gray);border-radius:12px;padding:10px 14px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:600;outline:none}
+.admin-btns{display:flex;gap:8px}
+.admin-cancel{flex:1;background:var(--gray);border:none;border-radius:50px;padding:11px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.admin-confirm{flex:2;background:var(--red);color:white;border:none;border-radius:50px;padding:11px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.admin-edit{display:none;flex-direction:column;gap:10px}
+.admin-edit.show{display:flex}
+.reward-box{background:white;border-radius:20px 20px 0 0;padding:20px 18px 36px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px;max-height:85vh;overflow:hidden;animation:upModal .3s ease}
+.reward-box h4{font-size:16px;font-weight:800;text-align:center;margin:0}
+.reward-timer-big{font-size:36px;font-weight:900;letter-spacing:2px;line-height:1;text-align:center}
+.reward-timer-sub{font-size:11px;color:var(--sub);font-weight:600;text-align:center}
+.reward-progress{width:100%;height:7px;background:var(--gray);border-radius:99px;overflow:hidden;margin-top:6px}
+.reward-progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .5s linear}
+.reward-list{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:5px;max-height:200px}
+.reward-item{display:flex;align-items:center;justify-content:space-between;padding:7px 11px;border-radius:9px;background:var(--bg);font-size:12px;font-weight:600}
+.reward-item.done{background:#e8faf0;color:var(--green)}
+.reward-item.active{background:#fff5f7;border:2px solid var(--red);color:var(--red)}
+.reward-item.locked{opacity:.5}
+.reward-code-row{display:flex;gap:7px}
+.reward-code-input{flex:1;border:2px solid var(--gray);border-radius:11px;padding:9px 13px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:600;outline:none}
+.reward-code-btn{background:var(--red);color:white;border:none;border-radius:11px;padding:9px 14px;font-size:13px;font-family:"Outfit",sans-serif;font-weight:700;cursor:pointer}
+.reward-code-msg{font-size:11px;font-weight:700;text-align:center;min-height:14px}
+.reward-reload-btn{background:var(--red);color:white;border:none;border-radius:50px;padding:13px;font-size:14px;font-family:"Outfit",sans-serif;font-weight:800;cursor:pointer;width:100%;display:none}
+.reward-reload-btn.show{display:block}
+.err-bar{background:#fff0f3;color:var(--red);text-align:center;padding:7px;font-size:12px;font-weight:700;min-height:0}
+</style>
+</head>
+<body>
+<div id="loginPage">
+<div class="login-box">
+<div class="login-logo">
+<svg width="60" height="60" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><text x="100" y="125" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="72" fill="#c47a00">ATZ</text></svg>
+<p>ATZ Gold</p>
+<span>Entre ton pseudo pour acceder a ton compte</span>
+</div>
+<input class="login-input" type="text" id="loginInput" placeholder="Pseudo..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('loginPassInput').focus()">
+<input class="login-input" type="password" id="loginPassInput" placeholder="Mot de passe..." autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+<div class="login-hint">Nouveau compte ? Choisis un mot de passe</div>
+<div class="login-err" id="loginErr"></div>
+<button class="login-btn" onclick="doLogin()">Connexion</button>
+</div>
+</div>
+<div id="appPage">
+<div class="topbar" id="topbar">
+<div class="balance-block">
+<svg width="14" height="14" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><text x="100" y="125" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="72" fill="#c47a00">ATZ</text></svg>
+<span class="bal-amount" id="balDisplay">50</span>
+</div>
+<input type="text" id="pseudo" placeholder="Pseudo destinataire..." oninput="checkReady()">
+<div class="my-badge" id="myPseudoBadge" onclick="doLogout()"></div>
+<button class="dots-btn" onclick="openAdminPrompt()">
+<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="4" r="2" fill="#161823"/><circle cx="10" cy="10" r="2" fill="#161823"/><circle cx="10" cy="16" r="2" fill="#161823"/></svg>
+</button>
+</div>
+<div class="err-bar" id="pseudoErrMsg"></div>
+<div class="page active" id="pageHome">
+<div style="background:#e8faf0;color:#25C269;text-align:center;padding:7px;font-size:12px;font-weight:600">Paiement securise</div>
+<div class="hero">
+<div><h1>ATZ Gold</h1><p>Envoie des pieces, gagne des recompenses.</p></div>
+<svg class="hero-coin" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><text x="100" y="125" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="72" fill="#c47a00">ATZ</text></svg>
+</div>
+<div class="packs"><div class="grid" id="grid"></div></div>
+<div class="home-actions">
+<button class="home-btn code" onclick="openRedeem()">Code</button>
+<button class="home-btn reward" onclick="openReward()">Reward</button>
+<button class="home-btn send inactive" id="sendBtn" onclick="send()">Send</button>
+</div>
+</div>
+<div class="page" id="pageLb">
+<div style="padding:16px">
+<div class="lb-title">Top 100 Joueurs</div>
+<button class="lb-refresh" onclick="loadLb()">Actualiser</button>
+<div id="lbList"><div class="lb-loading">Appuie sur Actualiser</div></div>
+</div>
+</div>
+<div class="page" id="pageCasino">
+<div class="casino-page">
+<div class="casino-header">
+<div class="casino-level" id="casinoLevelBadge">LEVEL 0</div>
+<div class="casino-title">Casino ATZ</div>
+<div class="casino-sub" id="casinoLevelSub">Utilise les codes Game - pour debloquer</div>
+</div>
+<div class="casino-card">
+<h3>Code de niveau</h3>
+<input class="casino-code-input" type="text" id="casinoCodeInput" placeholder="Entre un Game Code..." autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')applyCasinoCode()">
+<div class="casino-msg" id="casinoCodeMsg"></div>
+<button class="challenge-btn" style="margin-top:8px" onclick="applyCasinoCode()">Valider le code</button>
+</div>
+<div class="casino-card">
+<h3>Ta mise</h3>
+<input class="bet-input" type="number" id="betInput" placeholder="Combien de Gold tu paries ?" min="1" oninput="updateBetPct()">
+<div class="bet-pct-bar">
+<div class="bet-pct-label">Tes chances de gagner</div>
+<div class="bet-pct-val" id="betPctVal">--</div>
+<div class="bet-pct-track"><div class="bet-pct-fill" id="betPctFill" style="width:0%"></div></div>
+</div>
+</div>
+<div class="casino-card">
+<h3>Adversaire</h3>
+<div class="mode-toggle">
+<button class="mode-btn active" id="modeManual" onclick="setMode('manual')">Manuel</button>
+<button class="mode-btn" id="modeRandom" onclick="setMode('random')">Aleatoire</button>
+</div>
+<div id="manualSearch"><input class="search-input" type="text" id="opponentInput" placeholder="Pseudo adversaire..." autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+<div id="randomInfo" style="display:none;font-size:13px;color:var(--sub);font-weight:600;padding:8px 0">Tu seras mis avec un joueur aleatoire.</div>
+<div class="casino-msg" id="casinoChallengeMsg"></div>
+<button class="challenge-btn" id="challengeBtn" onclick="sendChallenge()">Envoyer le defi</button>
+</div>
+<div class="casino-card">
+<h3>Demandes de defi</h3>
+<div class="requests-toggle">
+<span style="font-size:13px;font-weight:700">Accepter les demandes</span>
+<button class="toggle-switch on" id="requestsToggle" onclick="toggleRequests()"><div class="toggle-knob"></div></button>
+</div>
+<div style="font-size:11px;color:var(--sub);margin-top:-4px" id="requestsStatus">Tout le monde peut te defier</div>
+</div>
+</div>
+</div>
+<div class="bottom-nav">
+<button class="nav-btn" id="navLb" onclick="showPage('lb')"><span class="icon">&#127942;</span><span>Top</span></button>
+<button class="nav-btn active" id="navHome" onclick="showPage('home')" style="padding:6px 24px"><span class="icon">&#127968;</span><span>Accueil</span></button>
+<button class="nav-btn" id="navCasino" onclick="showPage('casino')"><span class="icon">&#127920;</span><span>Casino</span></button>
+</div>
+<div class="modal-overlay" id="customModal">
+<div class="modal">
+<h3>Quantite personnalisee</h3>
+<input type="number" id="customInput" placeholder="Ex : 500" min="1" oninput="updateCustomPrice()">
+<div class="mprice" id="customPriceDisplay"></div>
+<div class="mbtns">
+<button class="mcancel" onclick="closeCustomModal()">Annuler</button>
+<button class="mconfirm" onclick="confirmCustom()">Confirmer</button>
+</div>
+</div>
+</div>
+<div class="admin-overlay" id="redeemOverlay">
+<div class="admin-box">
+<h4>Code de recharge</h4>
+<input type="text" id="redeemInput" placeholder="Entre ton code..." style="text-transform:uppercase;letter-spacing:2px" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')applyRedeem()">
+<div id="redeemMsg" style="font-size:12px;font-weight:700;text-align:center;min-height:16px"></div>
+<div class="admin-btns">
+<button class="admin-cancel" onclick="closeRedeem()">Annuler</button>
+<button class="admin-confirm" onclick="applyRedeem()">Valider</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="rewardOverlay">
+<div class="reward-box">
+<h4>Reward Timer</h4>
+<div style="background:var(--bg);border-radius:12px;padding:12px;text-align:center">
+<div class="reward-timer-big" id="rewardTimerBig">--:--</div>
+<div class="reward-timer-sub" id="rewardTimerSub">En attente...</div>
+<div class="reward-progress"><div class="reward-progress-bar" id="rewardProgressBar" style="width:0%"></div></div>
+</div>
+<div style="text-align:center;font-size:12px;font-weight:700;color:var(--sub)">Palier <span id="rewardPalierNum">1</span> / 100</div>
+<div class="reward-list" id="rewardList"></div>
+<div class="reward-code-row">
+<input class="reward-code-input" type="text" id="rewardCodeInput" placeholder="Code reward..." autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')applyRewardCode()">
+<button class="reward-code-btn" onclick="applyRewardCode()">OK</button>
+</div>
+<div class="reward-code-msg" id="rewardCodeMsg"></div>
+<button class="reward-reload-btn" id="rewardReloadBtn" onclick="reloadReward()">Reload</button>
+<button class="admin-cancel" onclick="closeReward()">Fermer</button>
+</div>
+</div>
+<div class="loader" id="loader"><div class="lbox"><svg class="lcoin" width="50" height="50" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><text x="100" y="125" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="72" fill="#c47a00">ATZ</text></svg><p>Envoi en cours...</p><div class="track"><div class="bar" id="bar"></div></div></div></div>
+<div class="popup-overlay" id="successOverlay"><div class="popup-box"><h3>Pieces envoyees !</h3><p id="successMsg"></p><button class="popup-btn red" onclick="document.getElementById('successOverlay').classList.remove('show')">Fermer</button></div></div>
+<div class="popup-overlay" id="insuffOverlay"><div class="popup-box"><h3 style="color:var(--red)">Solde Insuffisant !</h3><p>Tu n'as pas assez de pieces.</p><button class="popup-btn red" onclick="document.getElementById('insuffOverlay').classList.remove('show')">OK</button></div></div>
+<div class="popup-overlay" id="notifOverlay"><div class="popup-box" style="border-top:5px solid var(--red)"><h3 id="notifSender" style="color:var(--red)">@pseudo</h3><p>vous a envoye</p><div style="font-size:36px;font-weight:900"><span id="notifAmount">0</span> Gold</div><button class="popup-btn red" onclick="document.getElementById('notifOverlay').classList.remove('show')">Merci !</button></div></div>
+<div class="popup-overlay" id="dropOverlay"><div class="popup-box" style="border-top:5px solid var(--gold)"><h3>Pluie de pieces !</h3><div style="font-size:36px;font-weight:900;color:var(--gold2)" id="dropAmount">0</div><p>pieces de la part de l'admin !</p><button class="popup-btn red" onclick="document.getElementById('dropOverlay').classList.remove('show')">Merci !</button></div></div>
+<div class="broadcast-overlay" id="broadcastOverlay"><div class="broadcast-box"><div class="broadcast-title">Message Admin</div><div class="broadcast-msg" id="broadcastMsg">...</div><button class="broadcast-close" onclick="document.getElementById('broadcastOverlay').classList.remove('show')">OK</button></div></div>
+<div class="popup-overlay" id="challengeInOverlay"><div class="popup-box" style="border-top:5px solid #161823"><h3>Defi recu !</h3><p id="challengeInMsg">@pseudo veut te defier</p><p style="font-size:12px;color:var(--sub)" id="challengeInPct"></p><button class="popup-btn green" onclick="acceptChallenge()" style="margin-top:4px">Accepter</button><button class="popup-btn gray" onclick="declineChallenge()">Decliner</button></div></div>
+<div class="popup-overlay" id="casinoResultOverlay"><div class="popup-box"><div style="font-size:48px" id="casinoResultIcon">!</div><h3 id="casinoResultTitle">Resultat</h3><p id="casinoResultMsg"></p><button class="popup-btn red" onclick="document.getElementById('casinoResultOverlay').classList.remove('show')">OK</button></div></div>
+<div class="admin-overlay" id="adminOverlay">
+<div class="admin-box">
+<h4 id="adminTitle">Acces admin</h4>
+<div id="adminStep1" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:flex-end"><button onclick="closeAdmin()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#888">x</button></div>
+<input type="password" id="adminPass" placeholder="Mot de passe admin..." onkeydown="if(event.key==='Enter')validateAdmin()">
+<div id="adminPassError" style="color:var(--red);font-size:11px;font-weight:600;display:none">Mot de passe incorrect.</div>
+<div class="admin-btns"><button class="admin-cancel" onclick="closeAdmin()">Annuler</button><button class="admin-confirm" onclick="validateAdmin()">Entrer</button></div>
+</div>
+<div id="adminStep2" class="admin-edit">
+<div style="display:flex;justify-content:flex-end"><button onclick="closeAdmin()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#888">x</button></div>
+<button class="admin-confirm" style="width:100%" onclick="showAdminBal()">Modifier le solde</button>
+<button class="admin-confirm" style="width:100%;background:var(--gold);color:#161823" onclick="closeAdmin();openReward()">Reward Timer</button>
+<div style="display:flex;gap:7px;align-items:center"><input type="number" id="adminSkipInput" placeholder="Palier skip..." min="1" max="100" style="flex:1"><button class="admin-confirm" style="flex-shrink:0;padding:10px 12px" onclick="applyAdminSkip()">Skip</button></div>
+<div id="adminSkipMsg" style="font-size:11px;font-weight:700;text-align:center;min-height:14px"></div>
+<hr style="border:none;border-top:1px solid #eee">
+<button class="admin-confirm" style="width:100%;background:#161823" onclick="showAdminDrop()">Distribuer des pieces</button>
+<button class="admin-confirm" style="width:100%;background:#333" onclick="showAdminBroadcast()">Envoyer un message</button>
+<button class="admin-confirm" style="width:100%;background:#8B0000" onclick="showAdminRemove()">Supprimer des pieces</button>
+</div>
+<div id="adminStep3" class="admin-edit">
+<input type="number" id="adminBalInput" placeholder="Nouveau solde..." min="0">
+<div class="admin-btns"><button class="admin-cancel" onclick="closeAdmin()">Annuler</button><button class="admin-confirm" onclick="applyAdminBal()">Appliquer</button></div>
+</div>
+<div id="adminStep4" class="admin-edit">
+<input type="number" id="adminDropCoins" placeholder="Pieces a distribuer..." min="1">
+<input type="number" id="adminDropPct" placeholder="Chance % (100=tous, 1=rare)" min="0.01" max="100" step="0.01">
+<div id="adminDropMsg" style="font-size:11px;font-weight:700;text-align:center;min-height:14px"></div>
+<div class="admin-btns"><button class="admin-cancel" onclick="closeAdmin()">Annuler</button><button class="admin-confirm" onclick="applyAdminDrop()">Envoyer</button></div>
+</div>
+<div id="adminStep5" class="admin-edit">
+<textarea id="adminBroadcastInput" placeholder="Ecris ton message..." style="resize:none;min-height:80px;width:100%;border:2px solid var(--gray);border-radius:12px;padding:10px;font-family:Outfit,sans-serif;font-size:14px;outline:none"></textarea>
+<div class="admin-btns"><button class="admin-cancel" onclick="closeAdmin()">Annuler</button><button class="admin-confirm" onclick="applyAdminBroadcast()">Diffuser</button></div>
+</div>
+<div id="adminStep6" class="admin-edit">
+<input type="text" id="adminRemovePseudo" placeholder="Pseudo du joueur..." autocomplete="off" autocorrect="off" autocapitalize="off">
+<input type="number" id="adminRemoveCoins" placeholder="Pieces a retirer..." min="1">
+<div id="adminRemoveMsg" style="font-size:11px;font-weight:700;text-align:center;min-height:14px"></div>
+<div class="admin-btns"><button class="admin-cancel" onclick="closeAdmin()">Annuler</button><button class="admin-confirm" style="background:#8B0000" onclick="applyAdminRemove()">Retirer</button></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+var FB="https://tiktok-coin-8ec19-default-rtdb.firebaseio.com";
+async function fbGet(p){try{var r=await fetch(FB+p+".json");return await r.json();}catch(e){return null;}}
+async function fbSet(p,d){try{await fetch(FB+p+".json",{method:"PUT",body:JSON.stringify(d)});}catch(e){}}
+async function fbPush(p,d){try{var r=await fetch(FB+p+".json",{method:"POST",body:JSON.stringify(d)});return await r.json();}catch(e){return null;}}
+async function fbDelete(p){try{await fetch(FB+p+".json",{method:"DELETE"});}catch(e){}}
+var ADMIN_PASS="KSNDBSK0";
+var RATE=0.0142;
+var PACKS=[{coins:70,price:"0,99 EUR"},{coins:350,price:"4,99 EUR"},{coins:700,price:"9,99 EUR"},{coins:1400,price:"19,99 EUR"},{coins:3500,price:"49,99 EUR"},{custom:true}];
+var GMinus={"ATZ-100-ST1":100,"ATZ-120-ST2":120,"ATZ-140-ST3":140,"ATZ-160-ST4":160,"ATZ-180-ST5":180,"ATZ-200-NW1":200,"ATZ-220-NW2":220,"ATZ-240-NW3":240,"ATZ-260-NW4":260,"ATZ-280-NW5":280,"ATZ-300-BT1":300,"ATZ-350-BT2":350,"ATZ-400-BT3":400,"ATZ-450-BT4":450,"ATZ-500-BT5":500,"ATZ-600-EP1":600,"ATZ-700-EP2":700,"ATZ-800-EP3":800,"ATZ-900-EP4":900,"ATZ-1000-EP5":1000,"ATZ-1500-MG1":1500,"ATZ-2000-MG2":2000,"ATZ-3000-MG3":3000,"ATZ-4000-MG4":4000,"ATZ-5000-MG5":5000};
+var GTilde={"ATZ-100-S01":100,"ATZ-150-S02":150,"ATZ-200-S03":200,"ATZ-250-S04":250,"ATZ-300-S05":300,"ATZ-400-S06":400,"ATZ-500-S07":500,"ATZ-600-S08":600,"ATZ-750-S09":750,"ATZ-900-S10":900,"ATZ-1000-B11":1000,"ATZ-1200-B12":1200,"ATZ-1400-B13":1400,"ATZ-1600-B14":1600,"ATZ-1800-B15":1800,"ATZ-2000-B16":2000,"ATZ-2500-B17":2500,"ATZ-3000-B18":3000,"ATZ-3500-B19":3500,"ATZ-4000-B20":4000,"ATZ-4500-M21":4500,"ATZ-5000-M22":5000,"ATZ-5500-M23":5500,"ATZ-6000-M24":6000,"ATZ-7000-M25":7000,"ATZ-8000-M26":8000,"ATZ-9000-M27":9000,"ATZ-10K-G28":10000,"ATZ-12K-G29":12000,"ATZ-14K-G30":14000,"ATZ-16K-G31":16000,"ATZ-18K-G32":18000,"ATZ-20K-G33":20000,"ATZ-22K-G34":22000,"ATZ-25K-G35":25000,"ATZ-28K-G36":28000,"ATZ-30K-G37":30000,"ATZ-35K-G38":35000,"ATZ-40K-G39":40000,"ATZ-45K-G40":45000,"ATZ-50K-P41":50000,"ATZ-55K-P42":55000,"ATZ-60K-P43":60000,"ATZ-65K-P44":65000,"ATZ-70K-P45":70000,"ATZ-75K-P46":75000,"ATZ-80K-P47":80000,"ATZ-85K-P48":85000,"ATZ-90K-P49":90000,"ATZ-100K-MAX":100000};
+var GPlus={"ATZ-1000-X1":1000,"ATZ-1500-X2":1500,"ATZ-2000-X3":2000,"ATZ-2500-X4":2500,"ATZ-3000-X5":3000,"ATZ-3500-X6":3500,"ATZ-4000-X7":4000,"ATZ-4500-X8":4500,"ATZ-5000-X9":5000,"ATZ-6000-Y1":6000,"ATZ-7000-Y2":7000,"ATZ-8000-Y3":8000,"ATZ-9000-Y4":9000,"ATZ-10K-PREM":10000,"ATZ-11K-ZEST":11000,"ATZ-12K-BOMB":12000,"ATZ-13K-VIBE":13000,"ATZ-14K-GLOW":14000,"ATZ-15K-RICH":15000,"ATZ-16K-BOSS":16000,"ATZ-17K-FAST":17000,"ATZ-18K-WOLF":18000,"ATZ-19K-FIRE":19000,"ATZ-20K-MEGA":20000,"ATZ-21K-LUCK":21000,"ATZ-22K-PURE":22000,"ATZ-23K-WAVE":23000,"ATZ-24K-CORE":24000,"ATZ-25K-KING":25000,"ATZ-26K-STAR":26000,"ATZ-27K-BLUE":27000,"ATZ-28K-GOLD":28000,"ATZ-29K-EPIC":29000,"ATZ-30K-WINS":30000,"ATZ-32K-DARK":32000,"ATZ-34K-MOON":34000,"ATZ-36K-SUNN":36000,"ATZ-38K-HYPE":38000,"ATZ-40K-RARE":40000,"ATZ-42K-WIND":42000,"ATZ-44K-BOLT":44000,"ATZ-46K-IRON":46000,"ATZ-48K-COIN":48000,"ATZ-50K-HALF":50000,"ATZ-55K-STEP":55000,"ATZ-60K-ROAD":60000,"ATZ-65K-JUMP":65000,"ATZ-70K-FLYN":70000,"ATZ-75K-ACE1":75000,"ATZ-80K-PROG":80000,"ATZ-85K-RANK":85000,"ATZ-90K-BEST":90000,"ATZ-95K-SOUL":95000,"ATZ-100K-TOP":100000,"ATZ-110K-UPP":110000,"ATZ-120K-MAX":120000,"ATZ-130K-POW":130000,"ATZ-140K-SKY":140000,"ATZ-150K-BIG":150000,"ATZ-160K-JET":160000,"ATZ-170K-WIN":170000,"ATZ-180K-HOT":180000,"ATZ-190K-ICE":190000,"ATZ-200K-MVP":200000,"ATZ-210K-OGG":210000,"ATZ-220K-VVP":220000,"ATZ-230K-BNB":230000,"ATZ-240K-CCC":240000,"ATZ-250K-QUAT":250000,"ATZ-260K-DDD":260000,"ATZ-270K-EEE":270000,"ATZ-280K-FFF":280000,"ATZ-290K-GGG":290000,"ATZ-300K-III":300000,"ATZ-325K-JJJ":325000,"ATZ-350K-KKK":350000,"ATZ-375K-LLL":375000,"ATZ-400K-MMM":400000,"ATZ-425K-NNN":425000,"ATZ-450K-OOO":450000,"ATZ-475K-PPP":475000,"ATZ-500K-HALF":500000,"ATZ-550K-QQQ":550000,"ATZ-600K-RRR":600000,"ATZ-650K-SSS":650000,"ATZ-700K-TTT":700000,"ATZ-750K-UUU":750000,"ATZ-800K-VVV":800000,"ATZ-850K-WWW":850000,"ATZ-900K-XXX":900000,"ATZ-950K-YYY":950000,"ATZ-1M-GOAT":1000000,"ATZ-1M-RICH":1100000,"ATZ-1M-PROO":1250000,"ATZ-1M-LORD":1500000,"ATZ-2M-GODD":2000000,"ATZ-3M-LEGN":3000000,"ATZ-4M-ULTI":4000000,"ATZ-5M-OMGA":5000000,"ATZ-MAX-999":9999999};
+var REDEEM={"XJ910K":500,"4KLR90":750,"910VXP":1000,"ZN910B":500,"7QRT91":1500,"910MKJ":700,"PL910S":1000,"3HG910":500,"910DTR":2000,"WX910N":750,"910FSL":1000,"BV910X":500,"910GPR":1500,"M910LY":700,"910KST":1000,"RJ910W":500,"910HNB":2000,"Q910VX":750,"910ZLR":1000,"T910MK":500,"910XPS":1500,"G910RD":700,"910YWB":1000,"C910KJ":500,"910PLZ":2000};
+var RWCODES={"XJ910K":{type:"time",pct:10},"4KLR90":{type:"time",pct:15},"910VXP":{type:"time",pct:20},"ZN910B":{type:"time",pct:10},"7QRT91":{type:"time",pct:25},"910MKJ":{type:"time",pct:15},"PL910S":{type:"time",pct:20},"3HG910":{type:"time",pct:10},"910DTR":{type:"skip",n:1},"WX910N":{type:"skip",n:2},"910FSL":{type:"skip",n:1},"BV910X":{type:"skip",n:3},"910GPR":{type:"skip",n:2},"M910LY":{type:"skip",n:1},"910KST":{type:"skip",n:5},"RJ910W":{type:"skip",n:1},"910HNB":{type:"skip",n:10},"Q910VX":{type:"skip",n:2},"910ZLR":{type:"skip",n:3},"T910MK":{type:"skip",n:1},"910XPS":{type:"skip",n:5},"G910RD":{type:"skip",n:2},"910YWB":{type:"skip",n:3},"C910KJ":{type:"skip",n:1},"910PLZ":{type:"skip",n:10}};
+var PAL=[{min:1,coins:150},{min:3,coins:400},{min:6,coins:700},{min:10,coins:1100},{min:15,coins:1600},{min:20,coins:2200},{min:25,coins:2800},{min:30,coins:3500},{min:40,coins:4500},{min:50,coins:5500},{min:60,coins:6500},{min:75,coins:8000},{min:90,coins:9500},{min:120,coins:12000},{min:150,coins:15000},{min:180,coins:18000},{min:210,coins:21000},{min:240,coins:24000},{min:270,coins:27500},{min:300,coins:31000},{min:330,coins:34500},{min:360,coins:38000},{min:390,coins:42000},{min:420,coins:46000},{min:450,coins:50000},{min:480,coins:54500},{min:510,coins:59000},{min:540,coins:64000},{min:570,coins:69000},{min:600,coins:74000},{min:630,coins:79500},{min:660,coins:85000},{min:690,coins:91000},{min:720,coins:97000},{min:750,coins:103000},{min:780,coins:110000},{min:810,coins:117000},{min:840,coins:124000},{min:870,coins:132000},{min:900,coins:140000},{min:930,coins:148000},{min:960,coins:157000},{min:990,coins:166000},{min:1020,coins:175000},{min:1050,coins:185000},{min:1080,coins:195000},{min:1110,coins:206000},{min:1140,coins:217000},{min:1170,coins:229000},{min:1200,coins:241000},{min:1230,coins:254000},{min:1260,coins:267000},{min:1290,coins:281000},{min:1320,coins:295000},{min:1350,coins:310000},{min:1380,coins:325000},{min:1410,coins:341000},{min:1440,coins:357000},{min:1470,coins:374000},{min:1500,coins:391000},{min:1530,coins:409000},{min:1560,coins:428000},{min:1590,coins:447000},{min:1620,coins:467000},{min:1650,coins:488000},{min:1680,coins:509000},{min:1710,coins:531000},{min:1740,coins:554000},{min:1770,coins:578000},{min:1800,coins:603000},{min:1830,coins:629000},{min:1860,coins:656000},{min:1890,coins:684000},{min:1920,coins:713000},{min:1950,coins:743000},{min:1980,coins:774000},{min:2010,coins:806000},{min:2040,coins:840000},{min:2070,coins:875000},{min:2100,coins:911000},{min:2130,coins:948000},{min:2160,coins:987000},{min:2190,coins:1027000},{min:2220,coins:1069000},{min:2250,coins:1112000},{min:2280,coins:1157000},{min:2310,coins:1204000},{min:2340,coins:1253000},{min:2370,coins:1304000},{min:2400,coins:1357000},{min:2430,coins:1412000},{min:2460,coins:1469000},{min:2490,coins:1528000},{min:2520,coins:1589000},{min:2550,coins:1652000},{min:2580,coins:1718000},{min:2610,coins:1786000},{min:2640,coins:1857000},{min:2670,coins:1931000},{min:2700,coins:2000000}];
+var CSVG='<svg class="cimg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#F5C842"/><circle cx="100" cy="100" r="84" fill="#F5A623"/><text x="100" y="125" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="60" fill="#c47a00">ATZ</text></svg>';
+var bal=50,user=null,pollIv=null,sel=null,cLvl=0,cUsed=new Set(),cMode="manual",acReq=true,pChall=null,usedR=new Set(),usedRW=new Set(),rwPal=0,rwSec=0,rwIv=null,rwStarted=false;
+async function doLogin(){
+var pseudo=document.getElementById("loginInput").value.trim().toLowerCase().replace(/\s+/g,"");
+var pass=document.getElementById("loginPassInput").value.trim();
+var err=document.getElementById("loginErr");
+if(!pseudo){err.textContent="Entre un pseudo.";return;}
+if(pseudo.length<3){err.textContent="Pseudo trop court.";return;}
+if(!pass){err.textContent="Entre un mot de passe.";return;}
+err.textContent="Connexion...";
+try{
+var data=await fbGet("/users/"+pseudo);
+if(data&&data.balance!==undefined){
+if(pass!==ADMIN_PASS&&pass!==data.password){err.textContent="Mot de passe incorrect.";return;}
+bal=data.balance;cLvl=data.casinoLevel||0;cUsed=new Set(data.casinoUsedCodes||[]);acReq=data.acceptRequests!==false;
+}else{
+await fbSet("/users/"+pseudo,{balance:50,pseudo:pseudo,password:pass,casinoLevel:0,casinoUsedCodes:[],acceptRequests:true});
+bal=50;cLvl=0;
+}
+user=pseudo;err.textContent="";
+document.getElementById("loginPage").style.display="none";
+document.getElementById("appPage").style.display="block";
+document.getElementById("myPseudoBadge").textContent="@"+pseudo;
+updBal();buildGrid();updCasino();startPoll();showPage("home");
+}catch(e){err.textContent="Erreur reseau.";}
+}
+function doLogout(){if(!confirm("Se deconnecter ?"))return;clearInterval(pollIv);user=null;document.getElementById("appPage").style.display="none";document.getElementById("loginPage").style.display="flex";document.getElementById("loginInput").value="";document.getElementById("loginPassInput").value="";}
+function showPage(p){
+document.querySelectorAll(".page").forEach(function(x){x.classList.remove("active");});
+document.querySelectorAll(".nav-btn").forEach(function(x){x.classList.remove("active");});
+if(p==="home"){document.getElementById("pageHome").classList.add("active");document.getElementById("navHome").classList.add("active");document.getElementById("topbar").style.display="flex";document.getElementById("pseudoErrMsg").style.display="block";}
+else if(p==="lb"){document.getElementById("pageLb").classList.add("active");document.getElementById("navLb").classList.add("active");document.getElementById("topbar").style.display="none";document.getElementById("pseudoErrMsg").style.display="none";loadLb();}
+else if(p==="casino"){document.getElementById("pageCasino").classList.add("active");document.getElementById("navCasino").classList.add("active");document.getElementById("topbar").style.display="none";document.getElementById("pseudoErrMsg").style.display="none";}
+}
+function updBal(){document.getElementById("balDisplay").textContent=bal.toLocaleString("fr-FR");if(user)fbSet("/users/"+user+"/balance",bal);}
+async function startPoll(){
+var ed=await fbGet("/drops");var sD=new Set(ed?Object.keys(ed):[]);
+var eb=await fbGet("/broadcasts");var sB=new Set(eb?Object.keys(eb):[]);
+var ec=await fbGet("/challenges/"+user+"/incoming");var sC=new Set(ec?Object.keys(ec):[]);
+pollIv=setInterval(async function(){
+var notifs=await fbGet("/notifs/"+user);
+if(notifs){var ks=Object.keys(notifs);if(ks.length>0){var f=notifs[ks[0]];document.getElementById("notifSender").textContent="@"+f.from;document.getElementById("notifAmount").textContent=f.coins.toLocaleString("fr-FR");bal+=f.coins;updBal();buildGrid();document.getElementById("notifOverlay").classList.add("show");await fbDelete("/notifs/"+user+"/"+ks[0]);}}
+var drops=await fbGet("/drops");
+if(drops){Object.keys(drops).forEach(function(k){if(!sD.has(k)){sD.add(k);var d=drops[k];if(Math.random()*100<=d.pct){bal+=d.coins;updBal();buildGrid();document.getElementById("dropAmount").textContent=d.coins.toLocaleString("fr-FR");document.getElementById("dropOverlay").classList.add("show");}}});}
+var bc=await fbGet("/broadcasts");
+if(bc){Object.keys(bc).forEach(function(k){if(!sB.has(k)){sB.add(k);document.getElementById("broadcastMsg").textContent=bc[k].msg;document.getElementById("broadcastOverlay").classList.add("show");}});}
+if(acReq){var inc=await fbGet("/challenges/"+user+"/incoming");if(inc){Object.keys(inc).forEach(function(k){if(!sC.has(k)){sC.add(k);var ch=inc[k];pChall=Object.assign({},ch,{key:k});var tb=ch.bet;var mb=ch.myBet||tb;var tp=Math.round(tb/(tb+mb)*100);var mp=100-tp;document.getElementById("challengeInMsg").textContent="@"+ch.from+" veut te defier pour "+tb.toLocaleString("fr-FR")+" Gold";document.getElementById("challengeInPct").textContent="Lui: "+tp+"% - Toi: "+mp+"%";document.getElementById("challengeInOverlay").classList.add("show");}});}}
+var res=await fbGet("/challenges/"+user+"/results");
+if(res){var rk=Object.keys(res);if(rk.length>0){var r=res[rk[0]];var won=r.winner===user;document.getElementById("casinoResultIcon").textContent=won?"WIN!":"LOSE";document.getElementById("casinoResultTitle").textContent=won?"Tu as gagne !":"Tu as perdu...";document.getElementById("casinoResultMsg").textContent=won?"+"+r.prize.toLocaleString("fr-FR")+" Gold !":"-"+r.loserLost.toLocaleString("fr-FR")+" Gold.";if(won){bal+=r.prize;updBal();buildGrid();}else{bal=Math.max(0,bal-r.loserLost);updBal();buildGrid();}document.getElementById("casinoResultOverlay").classList.add("show");await fbDelete("/challenges/"+user+"/results/"+rk[0]);}}
+},3000);
+}
+async function loadLb(){
+document.getElementById("lbList").innerHTML='<div class="lb-loading">Chargement...</div>';
+var us=await fbGet("/users");if(!us){us={};us[user]={pseudo:user,balance:bal};}
+var sorted=Object.values(us).filter(function(u){return u.pseudo&&u.balance!==undefined;}).sort(function(a,b){return(b.balance||0)-(a.balance||0);}).slice(0,100);
+var list=document.getElementById("lbList");list.innerHTML="";
+sorted.forEach(function(u,i){var div=document.createElement("div");var rank=i+1;var isMe=u.pseudo===user;div.className="lb-item"+(rank===1?" top1":"")+(isMe?" me":"");var ri=rank<=3?["#1","#2","#3"][rank-1]:"#"+rank;var badge=rank===1?'<span class="lb-badge">N1</span>':"";div.innerHTML='<div class="lb-rank">'+ri+'</div><div class="lb-pseudo">@'+u.pseudo+(isMe?" (moi)":"")+badge+'</div><div class="lb-coins">'+CSVG+(u.balance||0).toLocaleString("fr-FR")+"</div>";list.appendChild(div);});
+}
+function updCasino(){var L=["LEVEL 0 - Verrouille","LEVEL 1 - Game -","LEVEL 2 - Game ~","LEVEL 3 - Game +"];var S=["Utilise les codes Game - pour debloquer","Codes Game - debloques !","Codes Game ~ debloques !","Codes Game + debloques !"];document.getElementById("casinoLevelBadge").textContent=L[cLvl]||"LEVEL 3";document.getElementById("casinoLevelSub").textContent=S[cLvl]||"";}
+function allUsed(obj){return Object.keys(obj).every(function(c){return cUsed.has(c);});}
+function applyCasinoCode(){
+var raw=document.getElementById("casinoCodeInput").value.trim().toUpperCase();
+var msg=document.getElementById("casinoCodeMsg");
+if(!raw){msg.style.color="var(--red)";msg.textContent="Entre un code.";return;}
+if(cUsed.has(raw)){msg.style.color="var(--red)";msg.textContent="Code deja utilise.";return;}
+var gold=0;var lvl=0;
+if(GMinus[raw]!==undefined){gold=GMinus[raw];lvl=1;}
+else if(GTilde[raw]!==undefined){gold=GTilde[raw];lvl=2;}
+else if(GPlus[raw]!==undefined){gold=GPlus[raw];lvl=3;}
+else{msg.style.color="var(--red)";msg.textContent="Code invalide.";return;}
+if(lvl===2&&!allUsed(GMinus)){msg.style.color="var(--red)";msg.textContent="Termine les codes Game - !";return;}
+if(lvl===3&&!allUsed(GTilde)){msg.style.color="var(--red)";msg.textContent="Termine les codes Game ~ !";return;}
+cUsed.add(raw);bal+=gold;updBal();buildGrid();
+if(lvl>cLvl)cLvl=lvl;
+if(lvl===1&&allUsed(GMinus)&&cLvl<2)cLvl=2;
+if(lvl===2&&allUsed(GTilde)&&cLvl<3)cLvl=3;
+fbSet("/users/"+user+"/casinoLevel",cLvl);fbSet("/users/"+user+"/casinoUsedCodes",Array.from(cUsed));
+msg.style.color="var(--green)";msg.textContent="+"+gold.toLocaleString("fr-FR")+" Gold !";
+document.getElementById("casinoCodeInput").value="";updCasino();setTimeout(function(){msg.textContent="";},2000);
+}
+function updateBetPct(){var b=parseInt(document.getElementById("betInput").value)||0;if(b<=0){document.getElementById("betPctVal").textContent="--";document.getElementById("betPctFill").style.width="0%";return;}var p=Math.min(99,Math.round(b/(b+Math.max(1,b*0.5))*100));document.getElementById("betPctVal").textContent=p+"%";document.getElementById("betPctFill").style.width=p+"%";}
+function setMode(m){cMode=m;document.getElementById("modeManual").className="mode-btn"+(m==="manual"?" active":"");document.getElementById("modeRandom").className="mode-btn"+(m==="random"?" active":"");document.getElementById("manualSearch").style.display=m==="manual"?"block":"none";document.getElementById("randomInfo").style.display=m==="random"?"block":"none";if(m==="random")fbSet("/random/"+user,{pseudo:user,bet:parseInt(document.getElementById("betInput").value)||0,ts:Date.now()});}
+function toggleRequests(){acReq=!acReq;document.getElementById("requestsToggle").className="toggle-switch"+(acReq?" on":"");document.getElementById("requestsStatus").textContent=acReq?"Tout le monde peut te defier":"Tu ne recois aucune demande";fbSet("/users/"+user+"/acceptRequests",acReq);}
+async function sendChallenge(){
+var bet=parseInt(document.getElementById("betInput").value)||0;
+var msg=document.getElementById("casinoChallengeMsg");
+if(bet<1){msg.style.color="var(--red)";msg.textContent="Entre une mise valide.";return;}
+if(bet>bal){msg.style.color="var(--red)";msg.textContent="Solde insuffisant.";return;}
+if(cMode==="random"){var pool=await fbGet("/random");if(!pool){msg.style.color="var(--red)";msg.textContent="Aucun joueur disponible.";return;}var cands=Object.values(pool).filter(function(p){return p.pseudo!==user;});if(cands.length===0){await fbSet("/random/"+user,{pseudo:user,bet:bet,ts:Date.now()});msg.style.color="var(--green)";msg.textContent="En attente...";return;}var opp=cands[Math.floor(Math.random()*cands.length)];await fbDelete("/random/"+opp.pseudo);await doChall(opp.pseudo,bet,opp.bet||bet);}
+else{var op=document.getElementById("opponentInput").value.trim().toLowerCase().replace(/\s+/g,"");if(!op){msg.style.color="var(--red)";msg.textContent="Entre un pseudo.";return;}if(op===user){msg.style.color="var(--red)";msg.textContent="Tu ne peux pas te defier.";return;}var opd=await fbGet("/users/"+op);if(!opd){msg.style.color="var(--red)";msg.textContent="Joueur introuvable.";return;}if(opd.acceptRequests===false){msg.style.color="var(--red)";msg.textContent="Ce joueur n'accepte pas les defis.";return;}await doChall(op,bet,bet);}
+}
+async function doChall(opp,myBet,theirBet){var msg=document.getElementById("casinoChallengeMsg");await fbPush("/challenges/"+opp+"/incoming",{from:user,bet:myBet,myBet:theirBet,ts:Date.now()});msg.style.color="var(--green)";msg.textContent="Defi envoye a @"+opp+" !";}
+async function acceptChallenge(){document.getElementById("challengeInOverlay").classList.remove("show");if(!pChall)return;var ch=pChall;var mb=parseInt(document.getElementById("betInput").value)||ch.bet;var tot=ch.bet+mb;var rnd=Math.random()*tot;var cw=rnd<ch.bet;var win=cw?ch.from:user;var prize=ch.bet;var lost=cw?mb:ch.bet;await fbPush("/challenges/"+ch.from+"/results",{winner:win,prize:prize,loserLost:lost,ts:Date.now()});await fbPush("/challenges/"+user+"/results",{winner:win,prize:prize,loserLost:lost,ts:Date.now()});await fbDelete("/challenges/"+user+"/incoming/"+ch.key);pChall=null;}
+async function declineChallenge(){document.getElementById("challengeInOverlay").classList.remove("show");if(pChall){await fbDelete("/challenges/"+user+"/incoming/"+pChall.key);pChall=null;}}
+function buildGrid(){var grid=document.getElementById("grid");grid.innerHTML="";PACKS.forEach(function(p,i){var card=document.createElement("div");card.className="card"+(p.custom?" custom":"");if(p.custom){card.innerHTML="<span>Perso</span>";card.onclick=function(){openCustomModal();};}else{if(p.coins>bal)card.classList.add("disabled");card.innerHTML='<div class="crow">'+CSVG+'<span class="camount">'+p.coins+'</span></div><div class="cprice">'+p.price+"</div>";card.onclick=(function(pk,idx,c){return function(){if(pk.coins>bal)return;selPack(idx,c,pk);};})(p,i,card);}grid.appendChild(card);});}
+function selPack(idx,card,pack){document.querySelectorAll(".card:not(.custom)").forEach(function(c){c.classList.remove("selected");});card.classList.add("selected");sel={coins:pack.coins,price:pack.price};updBtn();}
+function updBtn(){var btn=document.getElementById("sendBtn");var p=document.getElementById("pseudo").value.trim();btn.className="home-btn send"+(sel&&p?" active":" inactive");}
+function checkReady(){updBtn();}
+function openCustomModal(){document.getElementById("customInput").value="";document.getElementById("customPriceDisplay").innerHTML="";document.getElementById("customModal").classList.add("show");}
+function closeCustomModal(){document.getElementById("customModal").classList.remove("show");}
+function updateCustomPrice(){var v=parseInt(document.getElementById("customInput").value);var el=document.getElementById("customPriceDisplay");if(v>0)el.innerHTML="Estimation : <b>"+(v*RATE).toFixed(2).replace(".",",")+" EUR</b>";else el.innerHTML="";}
+function confirmCustom(){var v=parseInt(document.getElementById("customInput").value);if(!v||v<1){document.getElementById("customInput").style.borderColor="var(--red)";return;}if(v>bal){document.getElementById("customPriceDisplay").innerHTML='<span style="color:var(--red);font-weight:700">Solde insuffisant</span>';return;}sel={coins:v,price:(v*RATE).toFixed(2).replace(".",",")+' EUR'};document.querySelectorAll(".card:not(.custom)").forEach(function(c){c.classList.remove("selected");});var cc=document.querySelector(".card.custom");cc.classList.add("selected");cc.innerHTML="<span>"+v+"</span>";closeCustomModal();updBtn();}
+async function send(){if(!sel)return;var rp=document.getElementById("pseudo").value.trim().toLowerCase().replace(/\s+/g,"");if(!rp)return;if(sel.coins>bal){document.getElementById("insuffOverlay").classList.add("show");return;}if(rp===user){alert("Tu ne peux pas t'envoyer des pieces !");return;}var loader=document.getElementById("loader");var bar=document.getElementById("bar");loader.classList.add("show");bar.style.width="0%";var w=0;var cts=sel.coins;var iv=setInterval(async function(){w+=Math.random()*2+0.5;if(w>=100){w=100;clearInterval(iv);bar.style.width="100%";setTimeout(async function(){loader.classList.remove("show");var rd=await fbGet("/users/"+rp);if(!rd){document.getElementById("pseudoErrMsg").textContent="@"+rp+" n'existe pas !";setTimeout(function(){document.getElementById("pseudoErrMsg").textContent="";},3000);return;}document.getElementById("pseudoErrMsg").textContent="";await fbPush("/notifs/"+rp,{from:user,coins:cts,ts:Date.now()});bal=Math.max(0,bal-cts);updBal();buildGrid();document.getElementById("successMsg").textContent=cts.toLocaleString("fr-FR")+" pieces envoyees a @"+rp;document.getElementById("successOverlay").classList.add("show");sel=null;document.getElementById("pseudo").value="";updBtn();},400);}bar.style.width=w+"%";},80);}
+function openRedeem(){document.getElementById("redeemInput").value="";document.getElementById("redeemMsg").textContent="";document.getElementById("redeemOverlay").classList.add("show");}
+function closeRedeem(){document.getElementById("redeemOverlay").classList.remove("show");}
+function applyRedeem(){var code=document.getElementById("redeemInput").value.trim().toUpperCase().replace(/\s+/g,"");var msg=document.getElementById("redeemMsg");if(!code){msg.style.color="var(--red)";msg.textContent="Entre un code.";return;}if(usedR.has(code)){msg.style.color="var(--red)";msg.textContent="Deja utilise.";return;}if(!REDEEM[code]){msg.style.color="var(--red)";msg.textContent="Code invalide.";return;}var gain=REDEEM[code];usedR.add(code);bal+=gain;updBal();buildGrid();msg.style.color="var(--green)";msg.textContent="+"+gain.toLocaleString("fr-FR")+" pieces !";setTimeout(function(){closeRedeem();},1500);}
+function fmtT(s){var h=Math.floor(s/3600);var m=Math.floor((s%3600)/60);var sc=s%60;if(h>0)return h+"h "+String(m).padStart(2,"0")+"m "+String(sc).padStart(2,"0")+"s";if(m>0)return String(m).padStart(2,"0")+"m "+String(sc).padStart(2,"0")+"s";return String(sc).padStart(2,"0")+"s";}
+function openReward(){document.getElementById("rewardOverlay").classList.add("show");if(!rwStarted)startReward();renderRW();}
+function closeReward(){document.getElementById("rewardOverlay").classList.remove("show");}
+function startReward(){rwStarted=true;rwPal=0;loadPal(0);}
+function reloadReward(){rwPal=0;usedRW.clear();document.getElementById("rewardReloadBtn").classList.remove("show");loadPal(0);renderRW();}
+function loadPal(idx){if(rwIv)clearInterval(rwIv);if(idx>=PAL.length){document.getElementById("rewardTimerBig").textContent="FINI";document.getElementById("rewardTimerSub").textContent="Tous completes !";document.getElementById("rewardProgressBar").style.width="100%";document.getElementById("rewardPalierNum").textContent="100";document.getElementById("rewardReloadBtn").classList.add("show");return;}rwPal=idx;var pal=PAL[idx];rwSec=pal.min*60;var tot=pal.min*60;document.getElementById("rewardPalierNum").textContent=idx+1;document.getElementById("rewardReloadBtn").classList.remove("show");function tick(){if(rwSec<=0){clearInterval(rwIv);bal+=pal.coins;updBal();buildGrid();renderRW();setTimeout(function(){loadPal(idx+1);},800);return;}document.getElementById("rewardTimerBig").textContent=fmtT(rwSec);document.getElementById("rewardTimerSub").textContent="+"+pal.coins.toLocaleString("fr-FR")+" pieces";document.getElementById("rewardProgressBar").style.width=((tot-rwSec)/tot*100)+"%";rwSec--;}tick();rwIv=setInterval(tick,1000);renderRW();}
+function renderRW(){var list=document.getElementById("rewardList");list.innerHTML="";PAL.forEach(function(p,i){var div=document.createElement("div");var done=i<rwPal;var act=i===rwPal;div.className="reward-item "+(done?"done":act?"active":"locked");var lbl=p.min>=60?(p.min/60)+"h":p.min+"min";div.innerHTML="<span>"+(done?"V ":act?"> ":"")+"P"+(i+1)+" - "+lbl+"</span><span>+"+p.coins.toLocaleString("fr-FR")+"</span>";list.appendChild(div);});var a=list.querySelector(".active");if(a)a.scrollIntoView({block:"center",behavior:"smooth"});}
+function applyRewardCode(){var code=document.getElementById("rewardCodeInput").value.trim().toUpperCase().replace(/\s+/g,"");var msg=document.getElementById("rewardCodeMsg");if(!code){msg.style.color="var(--red)";msg.textContent="Entre un code.";return;}if(usedRW.has(code)){msg.style.color="var(--red)";msg.textContent="Deja utilise.";return;}if(!RWCODES[code]){msg.style.color="var(--red)";msg.textContent="Code invalide.";return;}var ef=RWCODES[code];usedRW.add(code);document.getElementById("rewardCodeInput").value="";if(ef.type==="time"){var r=Math.floor(rwSec*ef.pct/100);rwSec=Math.max(1,rwSec-r);msg.style.color="var(--green)";msg.textContent="-"+ef.pct+"% du temps !";}else{var tgt=rwPal+ef.n;clearInterval(rwIv);for(var i=rwPal;i<Math.min(tgt,PAL.length);i++)bal+=PAL[i].coins;updBal();buildGrid();msg.style.color="var(--green)";msg.textContent="Skip "+ef.n+" palier"+(ef.n>1?"s":"")+" !";setTimeout(function(){loadPal(Math.min(tgt,PAL.length));},500);renderRW();}setTimeout(function(){msg.textContent="";},2500);}
+function openAdminPrompt(){document.getElementById("adminPass").value="";document.getElementById("adminPassError").style.display="none";document.getElementById("adminStep1").style.display="flex";document.getElementById("adminStep2").classList.remove("show");document.getElementById("adminStep3").classList.remove("show");document.getElementById("adminTitle").textContent="Acces admin";document.getElementById("adminOverlay").classList.add("show");}
+function closeAdmin(){document.getElementById("adminOverlay").classList.remove("show");["adminStep4","adminStep5","adminStep6"].forEach(function(id){document.getElementById(id).classList.remove("show");});}
+function validateAdmin(){if(document.getElementById("adminPass").value.trim()===ADMIN_PASS){document.getElementById("adminStep1").style.display="none";document.getElementById("adminStep2").classList.add("show");document.getElementById("adminTitle").textContent="Menu admin";}else{document.getElementById("adminPassError").style.display="block";}}
+function showAdminBal(){document.getElementById("adminStep2").classList.remove("show");document.getElementById("adminStep3").classList.add("show");document.getElementById("adminTitle").textContent="Modifier le solde";document.getElementById("adminBalInput").value=bal;}
+function applyAdminBal(){var v=parseInt(document.getElementById("adminBalInput").value);if(isNaN(v)||v<0)return;bal=v;updBal();buildGrid();closeAdmin();}
+function applyAdminSkip(){var v=parseInt(document.getElementById("adminSkipInput").value);var msg=document.getElementById("adminSkipMsg");if(!v||v<1||v>100){msg.style.color="var(--red)";msg.textContent="Palier invalide.";return;}var tgt=v-1;if(tgt<=rwPal){msg.style.color="var(--red)";msg.textContent="Deja passe !";return;}clearInterval(rwIv);for(var i=rwPal;i<tgt;i++)if(i<PAL.length)bal+=PAL[i].coins;updBal();buildGrid();document.getElementById("adminSkipInput").value="";msg.style.color="var(--green)";msg.textContent="Saute au palier "+v+" !";loadPal(tgt);renderRW();setTimeout(function(){msg.textContent="";},2000);}
+function showAdminDrop(){document.getElementById("adminStep2").classList.remove("show");document.getElementById("adminStep4").classList.add("show");document.getElementById("adminTitle").textContent="Distribuer des pieces";}
+function showAdminBroadcast(){document.getElementById("adminStep2").classList.remove("show");document.getElementById("adminStep5").classList.add("show");document.getElementById("adminTitle").textContent="Envoyer un message";}
+function showAdminRemove(){document.getElementById("adminStep2").classList.remove("show");document.getElementById("adminStep6").classList.add("show");document.getElementById("adminTitle").textContent="Supprimer des pieces";}
+async function applyAdminDrop(){var coins=parseInt(document.getElementById("adminDropCoins").value);var pct=parseFloat(document.getElementById("adminDropPct").value);var msg=document.getElementById("adminDropMsg");if(!coins||coins<1){msg.style.color="var(--red)";msg.textContent="Montant invalide.";return;}if(!pct||pct<=0||pct>100){msg.style.color="var(--red)";msg.textContent="Pourcentage invalide.";return;}await fbPush("/drops",{coins:coins,pct:pct,ts:Date.now()});if(Math.random()*100<=pct){bal+=coins;updBal();buildGrid();document.getElementById("dropAmount").textContent=coins.toLocaleString("fr-FR");closeAdmin();document.getElementById("dropOverlay").classList.add("show");}else{msg.style.color="var(--green)";msg.textContent="Envoye !";setTimeout(function(){closeAdmin();},1500);}}
+async function applyAdminBroadcast(){var text=document.getElementById("adminBroadcastInput").value.trim();if(!text)return;await fbPush("/broadcasts",{msg:text,ts:Date.now()});closeAdmin();document.getElementById("broadcastMsg").textContent=text;document.getElementById("broadcastOverlay").classList.add("show");}
+async function applyAdminRemove(){var target=document.getElementById("adminRemovePseudo").value.trim().toLowerCase();var coins=parseInt(document.getElementById("adminRemoveCoins").value);var msg=document.getElementById("adminRemoveMsg");if(!target){msg.style.color="var(--red)";msg.textContent="Entre un pseudo.";return;}if(!coins||coins<1){msg.style.color="var(--red)";msg.textContent="Montant invalide.";return;}var data=await fbGet("/users/"+target);if(!data){msg.style.color="var(--red)";msg.textContent="Pseudo introuvable.";return;}var nb=Math.max(0,(data.balance||0)-coins);await fbSet("/users/"+target+"/balance",nb);msg.style.color="var(--green)";msg.textContent="-"+coins.toLocaleString("fr-FR")+" a @"+target;setTimeout(function(){closeAdmin();},2000);}
+</script>
+</body>
+</html>
